@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0, shrink-to-fit=yes">
+  <meta name="theme-color" content="#F9F5F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Baby Journey">
+  <meta name="description" content="Трекер беременности. Следите за развитием малыша каждую неделю.">
+  <title>Baby Journey</title>
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Baby%20Journey%22%2C%22short_name%22%3A%22Baby%22%2C%22description%22%3A%22%D0%9E%D1%82%D1%81%D0%BB%D0%B5%D0%B6%D0%B8%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B1%D0%B5%D1%80%D0%B5%D0%BC%D0%B5%D0%BD%D0%BD%D0%BE%D1%81%D1%82%D0%B8%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F9F5F0%22%2C%22theme_color%22%3A%22%23F4A261%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%3Ccircle%20cx%3D'50'%20cy%3D'50'%20r%3D'48'%20fill%3D'%23F4A261'%2F%3E%3Cpath%20d%3D'M50%2025c-10%200-18%208-18%2018v10c-5%202-9%207-9%2013v4h54v-4c0-6-4-11-9-13v-10c0-10-8-18-18-18z'%20fill%3D'%23fff'%2F%3E%3Ccircle%20cx%3D'50'%20cy%3D'35'%20r%3D'5'%20fill%3D'%23F4A261'%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22100x100%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    :root {
+      --bg: #F9F5F0;
+      --surface: rgba(255,255,255,0.75);
+      --surface-opaque: #FFFFFF;
+      --text-primary: #3E3640;
+      --text-secondary: #7A6E7C;
+      --accent: #F4A261;
+      --accent-soft: #FDE2C3;
+      --positive: #7FB685;
+      --warning: #E9C46A;
+      --danger: #E76F51;
+      --border: rgba(0,0,0,0.05);
+      --shadow: 0 20px 35px rgba(60, 40, 30, 0.06);
+      --glass-blur: blur(20px);
+      --radius: 32px;
+      --radius-sm: 20px;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --transition: cubic-bezier(0.2, 0.9, 0.4, 1);
+    }
+    body.dark {
+      --bg: #1E1B1C;
+      --surface: rgba(30,28,30,0.75);
+      --surface-opaque: #282528;
+      --text-primary: #EDE7E0;
+      --text-secondary: #B0A6AD;
+      --accent: #F4A261;
+      --accent-soft: #4A3728;
+      --border: rgba(255,255,255,0.06);
+      --shadow: 0 20px 35px rgba(0,0,0,0.4);
+    }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--bg);
+      box-shadow: 0 0 60px rgba(0,0,0,0.05);
+    }
+    .header {
+      padding: 20px 24px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: transparent;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+      background: rgba(249, 245, 240, 0.7);
+    }
+    body.dark .header {
+      background: rgba(30,27,28,0.7);
+    }
+    .header h1 {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--text-primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .profile-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--surface);
+      backdrop-filter: var(--glass-blur);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.04);
+      cursor: pointer;
+    }
+    .main-content {
+      flex: 1;
+      padding: 8px 18px 100px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: var(--glass-blur);
+      border-radius: var(--radius);
+      padding: 24px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: transform 0.2s var(--transition);
+    }
+    .hero-card {
+      background: linear-gradient(145deg, rgba(244,162,97,0.08), rgba(255,255,255,0.7));
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    body.dark .hero-card {
+      background: linear-gradient(145deg, rgba(244,162,97,0.12), rgba(30,28,30,0.8));
+    }
+    .baby-silhouette {
+      font-size: 72px;
+      filter: drop-shadow(0 20px 15px rgba(0,0,0,0.1));
+      animation: breathe 4s ease-in-out infinite;
+      margin: 8px 0;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.03); opacity: 1; }
+    }
+    .week-display {
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
+    .progress-ring {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 12px;
+    }
+    .countdown {
+      font-size: 17px;
+      color: var(--accent);
+      font-weight: 600;
+      margin: 12px 0 6px;
+    }
+    .row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .mini-card {
+      flex: 1;
+      min-width: 130px;
+      background: var(--surface);
+      backdrop-filter: var(--glass-blur);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      border: 1px solid var(--border);
+    }
+    .btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 22px;
+      border-radius: 40px;
+      font-weight: 600;
+      color: var(--text-primary);
+      backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      margin: 4px;
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: white;
+      border: none;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+      border: none;
+    }
+    input, select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 40px;
+      padding: 14px 20px;
+      font-size: 16px;
+      width: 100%;
+      margin: 6px 0;
+      color: var(--text-primary);
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 380px;
+      background: var(--surface);
+      backdrop-filter: var(--glass-blur);
+      border-radius: 40px;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 8px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      z-index: 20;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      transition: 0.3s;
+      cursor: pointer;
+    }
+    .nav-item.active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .nav-item span {
+      font-size: 22px;
+    }
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: block;
+    }
+    .timeline-dot {
+      width: 14px;
+      height: 14px;
+      background: var(--accent-soft);
+      border-radius: 50%;
+    }
+    .timeline-dot.active {
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+    }
+    .edit-date-section {
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      margin: 16px 0;
+      border: 1px solid var(--border);
+    }
+    .modal {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-content {
+      background: var(--surface-opaque);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 90%;
+      max-width: 360px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container" id="app">
+  <div class="header">
+    <h1>Baby Journey</h1>
+    <div class="profile-icon" id="themeToggle">🌓</div>
+  </div>
+  <div class="main-content" id="mainContent"></div>
+  <div class="bottom-nav">
+    <div class="nav-item active" data-screen="home"><span>🏠</span>Главная</div>
+    <div class="nav-item" data-screen="calendar"><span>📅</span>Календарь</div>
+    <div class="nav-item" data-screen="diary"><span>📸</span>Дневник</div>
+    <div class="nav-item" data-screen="tools"><span>🛠</span>Инструменты</div>
+    <div class="nav-item" data-screen="profile"><span>👤</span>Профиль</div>
+  </div>
+</div>
+<script>
+  (function() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register("data:application/javascript," + encodeURIComponent(`
+          const CACHE = 'baby-v3';
+          self.addEventListener('install', e => self.skipWaiting());
+          self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+          self.addEventListener('fetch', e => {
+            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+          });
+        `));
+      });
+    }
+
+    const weekData = {
+      4: { size:"маковое зернышко", weight:"<0.1 г", fact:"Формируется нервная трубка." },
+      8: { size:"малина", weight:"1 г", fact:"Бьётся сердце." },
+      12: { size:"слива", weight:"14 г", fact:"Сформированы пальчики." },
+      16: { size:"авокадо", weight:"100 г", fact:"Малыш сосёт пальчик." },
+      20: { size:"банан", weight:"300 г", fact:"Слышит ваш голос." },
+      24: { size:"кукуруза", weight:"600 г", fact:"Различает свет." },
+      28: { size:"баклажан", weight:"1 кг", fact:"Видит сны." },
+      32: { size:"ананас", weight:"1.7 кг", fact:"Кожа становится гладкой." },
+      36: { size:"папайя", weight:"2.6 кг", fact:"Готовится к рождению." },
+      40: { size:"арбуз", weight:"3.4 кг", fact:"С днём рождения!" }
+    };
+
+    let state = {
+      pregnancyStart: null,
+      dueDate: null,
+      currentScreen: 'home',
+      dark: false,
+      babyName: '',
+      movements: [],
+      contractions: [],
+      checklist: ["Паспорт","Обменная карта","Халат","Пелёнки"],
+      photos: []
+    };
+
+    function loadState() {
+      const saved = localStorage.getItem('baby_journey_state');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          state = {...state, ...parsed};
+          if (state.pregnancyStart) state.pregnancyStart = new Date(state.pregnancyStart);
+          if (state.dueDate) state.dueDate = new Date(state.dueDate);
+        } catch(e){}
+      }
+      document.body.classList.toggle('dark', state.dark);
+    }
+    function saveState() {
+      const toSave = {...state, pregnancyStart: state.pregnancyStart?.toISOString(), dueDate: state.dueDate?.toISOString()};
+      localStorage.setItem('baby_journey_state', JSON.stringify(toSave));
+    }
+
+    function calculatePregnancy() {
+      if (!state.pregnancyStart) return null;
+      const now = new Date();
+      const diffDays = Math.floor((now - state.pregnancyStart) / (1000*60*60*24));
+      const weeks = Math.floor(diffDays / 7);
+      const days = diffDays % 7;
+      const totalMonths = Math.floor(weeks / 4.345);
+      const monthWeeks = Math.floor(weeks % 4.345);
+      const due = new Date(state.pregnancyStart.getTime() + 280*24*60*60*1000);
+      const daysLeft = Math.max(0, Math.floor((due - now) / (1000*60*60*24)));
+      const trimester = weeks < 13 ? 1 : (weeks < 27 ? 2 : 3);
+      const weekKey = Math.min(40, Math.max(4, Math.round(weeks/4)*4));
+      const progress = Math.min(100, Math.round((weeks / 40) * 100));
+      return { weeks, days, totalMonths, monthWeeks, due, daysLeft, trimester, weekKey, progress };
+    }
+
+    function renderHome() {
+      const data = calculatePregnancy();
+      if (!data) {
+        return `<div class="glass-card"><h3>👶 Добро пожаловать!</h3><p>Введите дату начала последней менструации или дату, от которой считать срок.</p>
+        <input type="date" id="pregDate"><button class="btn btn-accent" onclick="setPregnancy()">Сохранить дату</button></div>`;
+      }
+      const w = weekData[data.weekKey] || {size:"малыш", weight:"~", fact:"Растёт!"};
+      return `
+        <div class="glass-card hero-card">
+          <div class="baby-silhouette">👶</div>
+          <div class="week-display">${data.weeks} нед. ${data.days} дн.</div>
+          <div>${data.totalMonths} мес. ${data.monthWeeks} нед.</div>
+          <div class="countdown">📅 До родов ~${data.daysLeft} дней</div>
+          <div>🗓 ПДР: ${data.due.toLocaleDateString('ru')}</div>
+          <div style="margin-top:10px; background:var(--accent-soft); padding:6px 14px; border-radius:20px; display:inline-block;">${data.trimester} триместр</div>
+          <div style="margin-top:12px;">
+            <svg width="90" height="90" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--border)" stroke-width="3"/>
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="${data.progress},100" stroke-linecap="round" transform="rotate(-90 18 18)"/>
+              <text x="18" y="20" text-anchor="middle" fill="var(--text-primary)" font-size="7" font-weight="bold">${data.progress}%</text>
+            </svg>
+          </div>
+        </div>
+        <div class="row">
+          <div class="mini-card"><strong>📏 Размер</strong><br>${w.size}</div>
+          <div class="mini-card"><strong>⚖️ Вес</strong><br>${w.weight}</div>
+        </div>
+        <div class="glass-card">💡 <strong>Факт дня:</strong> ${w.fact}</div>
+        <div class="glass-card">🤰 <strong>Для мамы:</strong> Пейте воду, отдыхайте. Сейчас важно железо и кальций.</div>
+      `;
+    }
+
+    window.setPregnancy = function() {
+      const input = document.getElementById('pregDate');
+      if (input && input.value) {
+        state.pregnancyStart = new Date(input.value);
+        saveState();
+        renderCurrentScreen();
+        navigate('home');
+      }
+    };
+
+    window.changePregnancyDate = function() {
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+        <div class="modal-content glass-card">
+          <h3>📆 Изменить дату беременности</h3>
+          <p style="font-size:14px; color:var(--text-secondary);">Укажите первый день последней менструации или известную дату.</p>
+          <input type="date" id="newPregDate" value="${state.pregnancyStart ? state.pregnancyStart.toISOString().split('T')[0] : ''}">
+          <div style="display:flex; gap:10px; margin-top:16px;">
+            <button class="btn btn-accent" id="saveDateBtn">Сохранить</button>
+            <button class="btn" id="cancelDateBtn">Отмена</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      document.getElementById('saveDateBtn').addEventListener('click', () => {
+        const newDate = document.getElementById('newPregDate').value;
+        if (newDate) {
+          state.pregnancyStart = new Date(newDate);
+          saveState();
+          renderCurrentScreen();
+        }
+        modal.remove();
+      });
+      document.getElementById('cancelDateBtn').addEventListener('click', () => modal.remove());
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
+    };
+
+    function renderCalendar() {
+      const data = calculatePregnancy();
+      let timelineHtml = '';
+      for (let i = 4; i <= 40; i+=4) {
+        const active = data && Math.abs(data.weekKey - i) < 2;
+        timelineHtml += `<div style="display:flex; align-items:center; gap:12px; margin:8px 0;">
+          <div class="timeline-dot ${active ? 'active' : ''}"></div>
+          <span>${i} неделя</span>
+        </div>`;
+      }
+      return `<div class="glass-card"><h3>📅 Календарь беременности</h3>${timelineHtml}</div>`;
+    }
+
+    function renderDiary() {
+      return `<div class="glass-card"><h3>📸 Фото-дневник</h3>
+        <input type="file" accept="image/*" onchange="addPhoto(this)" style="margin-bottom:16px;">
+        <div id="photoGrid" style="display:flex; flex-wrap:wrap; gap:8px;">${state.photos.map(p => `<img src="${p}" style="width:80px; height:80px; border-radius:16px; object-fit:cover;">`).join('')}</div>
+      </div>`;
+    }
+
+    window.addPhoto = function(input) {
+      if (input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => { state.photos.push(e.target.result); saveState(); renderCurrentScreen(); };
+        reader.readAsDataURL(input.files[0]);
+      }
+    };
+
+    function renderTools() {
+      const todayMovements = state.movements.filter(m => new Date(m).toDateString() === new Date().toDateString()).length;
+      return `<div class="glass-card"><h3>🛠 Инструменты</h3>
+        <button class="btn" onclick="addMovement()">➕ Шевеление</button>
+        <span id="movCount">${todayMovements} сегодня</span>
+        <button class="btn" style="margin-left:8px" onclick="startContraction()">⏱ Схватка</button>
+        <div id="contractionInfo" style="margin-top:8px;">${state.contractions.length ? 'Зафиксировано схваток: '+state.contractions.length : ''}</div>
+        <div style="margin-top:12px"><strong>📋 Список в роддом</strong>
+        ${state.checklist.map((item,i)=>`<div class="checklist-item"><input type="checkbox" onchange="toggleChecklist(${i})">${item}</div>`).join('')}
+        <input placeholder="Добавить пункт" onkeypress="if(event.key==='Enter'){state.checklist.push(this.value);saveState();renderCurrentScreen();}">
+        </div>
+      </div>`;
+    }
+
+    window.addMovement = () => { state.movements.push(new Date().toISOString()); saveState(); renderCurrentScreen(); };
+    window.startContraction = () => { state.contractions.push(new Date().toISOString()); saveState(); renderCurrentScreen(); };
+    window.toggleChecklist = (i) => { /* placeholder */ };
+
+    function renderProfile() {
+      const data = calculatePregnancy();
+      return `<div class="glass-card"><h3>👤 Профиль</h3>
+        <p>Имя малыша: <input value="${state.babyName||''}" onchange="state.babyName=this.value;saveState()" placeholder="Введите имя"></p>
+        <div class="edit-date-section">
+          <p><strong>📆 Текущая дата начала:</strong> ${state.pregnancyStart ? state.pregnancyStart.toLocaleDateString('ru') : 'не задана'}</p>
+          <button class="btn btn-accent" onclick="changePregnancyDate()">✏️ Изменить дату</button>
+        </div>
+        ${data ? `<p>Срок: ${data.weeks} нед. ${data.days} дн.</p><p>ПДР: ${data.due.toLocaleDateString('ru')}</p>` : ''}
+      </div>`;
+    }
+
+    function navigate(screen) {
+      state.currentScreen = screen;
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.querySelector(`[data-screen="${screen}"]`)?.classList.add('active');
+      renderCurrentScreen();
+    }
+
+    function renderCurrentScreen() {
+      const main = document.getElementById('mainContent');
+      if (!main) return;
+      switch(state.currentScreen) {
+        case 'home': main.innerHTML = renderHome(); break;
+        case 'calendar': main.innerHTML = renderCalendar(); break;
+        case 'diary': main.innerHTML = renderDiary(); break;
+        case 'tools': main.innerHTML = renderTools(); break;
+        case 'profile': main.innerHTML = renderProfile(); break;
+      }
+    }
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', (e) => navigate(e.currentTarget.dataset.screen));
+    });
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      state.dark = !state.dark;
+      document.body.classList.toggle('dark', state.dark);
+      saveState();
+    });
+
+    loadState();
+    navigate('home');
+  })();
+</script>
+</body>
+</html>
